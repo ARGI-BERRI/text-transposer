@@ -31,8 +31,14 @@ def transpose_to_vertical(input_file: Path) -> str:
     if not lines or all(not line.strip() for line in lines):
         return ""
 
-    max_length = max((len(line) for line in lines), default=0)
-    padded_lines = [line.ljust(max_length, "　") for line in lines]
+    interleaved_lines: list[str] = []
+    for index, line in enumerate(lines):
+        interleaved_lines.append(line)
+        if index < len(lines) - 1:
+            interleaved_lines.append("")
+
+    max_length = max((len(line) for line in interleaved_lines), default=0)
+    padded_lines = [line.ljust(max_length, "　") for line in interleaved_lines]
 
     transposed = "\n".join("".join(row) for row in zip(*reversed(padded_lines)))
     return transposed
